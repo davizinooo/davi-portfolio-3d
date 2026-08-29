@@ -10,8 +10,21 @@ export function App() {
         <div className="absolute top-1/2 -right-32 w-72 h-72 bg-indigo-100/30 blur-3xl rounded-full" />
       </div>
 
-      {/* Main Single-Screen Canvas: Centered White Perforated Steel Pegboard */}
-      <main className="relative z-10 flex-1 w-full h-full flex items-center justify-center">
+      {/* Floating Header Overlay (Subido um pouco em direção ao topo) */}
+      <header className="absolute top-0 inset-x-0 z-30 h-16 pt-2 flex items-center justify-center gap-16 px-8 pointer-events-auto">
+        <button className="text-black bg-transparent border-none outline-none font-semibold text-3xl md:text-[42px] tracking-tight hover:opacity-50 transition-opacity cursor-pointer leading-none">
+          Projetos
+        </button>
+        <button className="text-black bg-transparent border-none outline-none font-semibold text-3xl md:text-[42px] tracking-tight hover:opacity-50 transition-opacity cursor-pointer leading-none">
+          Sobre
+        </button>
+        <button className="text-black bg-transparent border-none outline-none font-semibold text-3xl md:text-[42px] tracking-tight hover:opacity-50 transition-opacity cursor-pointer leading-none">
+          Contato
+        </button>
+      </header>
+
+      {/* Main Single-Screen Canvas: 100% viewport, centro geométrico perfeito */}
+      <main className="relative z-10 w-full h-full flex items-center justify-center">
         <SteelPegboard />
       </main>
     </div>

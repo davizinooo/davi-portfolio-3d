@@ -15,7 +15,7 @@ export const ThreePegboard: React.FC = () => {
     const height = container.clientHeight;
     
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 1000);
-    camera.position.set(0, 0, 10.5); // Câmera mais distante para caber a placa maior
+    camera.position.set(0, 0, 13.5); // Câmera ajustada para o novo tamanho colossal
 
     // 2. High-Performance WebGL Renderer
     const renderer = new THREE.WebGLRenderer({
@@ -43,15 +43,15 @@ export const ThreePegboard: React.FC = () => {
     pointLight.position.set(0, 0, 6);
     scene.add(pointLight);
 
-    // 4. Main 3D Board Group
+    // 4. Main 3D Board Group (Centralizado no zero absoluto)
     const boardGroup = new THREE.Group();
     scene.add(boardGroup);
 
-    // 5. Placa (Metal Panel) - MAIS LARGA, MAIS ALTA E MUITO MAIS ARREDONDADA
-    const boardWidth = 11.8;
-    const boardHeight = 6.4;
+    // 5. Placa (Metal Panel) - ESCALA MASSIVA COM BORDAS 3D SUAVIZADAS (BEVEL)
+    const boardWidth = 16.8; // Reduzida exatamente para retirar 2 colunas de cada lado
+    const boardHeight = 7.6; // Altura mantida
     const boardThickness = 0.12;
-    const boardRadius = 0.6; // Borda bem mais arredondada (antes era 0.25)
+    const boardRadius = 1.0; // Cantos gigantes e suaves
 
     const shape = new THREE.Shape();
     const x = -boardWidth / 2;
@@ -60,7 +60,7 @@ export const ThreePegboard: React.FC = () => {
     const h = boardHeight;
     const r = boardRadius;
 
-    // Desenhando o retângulo com cantos curvos suaves (estilo iPad/Apple)
+    // Desenhando o retângulo com cantos curvos suaves
     shape.moveTo(x + r, y);
     shape.lineTo(x + w - r, y);
     shape.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -71,13 +71,19 @@ export const ThreePegboard: React.FC = () => {
     shape.lineTo(x, y + r);
     shape.quadraticCurveTo(x, y, x + r, y);
 
+    // Adicionando um bisel (bevel) 3D de alta resolução para suavizar a quina do metal
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
       depth: boardThickness,
-      bevelEnabled: false,
+      bevelEnabled: true,
+      bevelSegments: 24,   // Alta resolução para uma borda hiper macia
+      bevelSize: 0.08,     // Largura da curva da borda
+      bevelThickness: 0.06 // Profundidade da curva
     };
 
     const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-    geometry.center();
+    geometry.center(); 
+    // Com depth = 0.12 e bevel = 0.06 (x2), o total de profundidade é 0.24.
+    // Centralizado, a face frontal plana fica exatamente em Z = +0.12.
 
     // Material branco puro acetinado
     const plateMaterial = new THREE.MeshStandardMaterial({
@@ -90,12 +96,12 @@ export const ThreePegboard: React.FC = () => {
     boardGroup.add(boardMesh);
 
     // 6. Fake Holes Illusion via InstancedMesh
-    const rows = 21; // ~30% mais furos totais (21 * 42 = 882 furos, antes 648)
-    const cols = 42; 
-    const spacing = 0.26; // Maior espaço entre os furos (antes era 0.22)
+    const rows = 23; // Altura mantida
+    const cols = 54; // Removidas 2 colunas da esquerda e 2 da direita (antes 58)
+    const spacing = 0.30; 
     const totalHoles = rows * cols;
     
-    const holeGeometry = new THREE.CylinderGeometry(0.082, 0.082, 0.03, 16);
+    const holeGeometry = new THREE.CylinderGeometry(0.095, 0.095, 0.03, 16);
     const holeMaterial = new THREE.MeshStandardMaterial({
       color: 0x111111,
       roughness: 0.9,
@@ -112,8 +118,8 @@ export const ThreePegboard: React.FC = () => {
         const hx = col * spacing - (cols * spacing) / 2 + (spacing / 2);
         const hy = row * spacing - (rows * spacing) / 2 + (spacing / 2);
 
-        // Z = 0.07 (Logo acima da face da placa que está em 0.06)
-        dummy.position.set(hx, hy, 0.07);
+        // Z = 0.122 (Logo acima da face da placa que agora está em Z=0.12 devido ao Bevel)
+        dummy.position.set(hx, hy, 0.122);
         dummy.rotation.x = Math.PI / 2;
         dummy.updateMatrix();
         
